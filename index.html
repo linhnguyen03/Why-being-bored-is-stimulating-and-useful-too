@@ -1,0 +1,301 @@
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a1a2e;--paper:#faf8f3;--accent:#c8602a;--accent2:#2a6c8e;
+  --muted:#7a7265;--border:#e0dbd0;--card:#fff;--success:#2d6a4f;--error:#c8602a;
+}
+body{font-family:'Source Sans 3',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh}
+h1,h2,h3{font-family:'Playfair Display',serif}
+
+#app{max-width:680px;margin:0 auto;padding:1.5rem 1rem}
+
+.header{text-align:center;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.header h1{font-size:26px;color:var(--ink);margin-bottom:4px}
+.header p{color:var(--muted);font-size:14px}
+
+.tabs{display:flex;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:1.5rem}
+.tab{flex:1;padding:10px;font-size:13px;font-weight:600;background:transparent;border:none;cursor:pointer;color:var(--muted);font-family:'Source Sans 3',sans-serif;transition:all .2s}
+.tab.active{background:var(--ink);color:#fff}
+
+/* GLOSSARY */
+.search-bar{display:flex;gap:8px;margin-bottom:1rem}
+.search-bar input{flex:1;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font-size:14px;background:var(--card);font-family:'Source Sans 3',sans-serif;color:var(--ink)}
+.word-list{display:flex;flex-direction:column;gap:8px}
+.word-entry{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:border-color .2s}
+.word-entry:hover{border-color:var(--accent2)}
+.word-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+.word-title{font-family:'Playfair Display',serif;font-size:17px;color:var(--ink)}
+.word-pos{font-size:11px;color:var(--accent);font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:#fdf0e8;padding:2px 8px;border-radius:4px}
+.word-body{padding:0 16px 14px;border-top:1px solid var(--border);display:none}
+.word-body.open{display:block}
+.definition{font-size:14px;color:var(--ink);line-height:1.7;margin-top:10px}
+.example{font-size:13px;color:var(--muted);font-style:italic;margin-top:6px;padding-left:12px;border-left:2px solid var(--border)}
+.ox-link{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--accent2);margin-top:8px;text-decoration:none}
+
+/* FLASHCARDS */
+.fc-progress{font-size:13px;color:var(--muted);text-align:center;margin-bottom:12px}
+.fc-card{perspective:800px;height:200px;margin-bottom:1.5rem;cursor:pointer}
+.fc-inner{width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;position:relative}
+.fc-inner.flipped{transform:rotateY(180deg)}
+.fc-face{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;border:1px solid var(--border)}
+.fc-front{background:var(--ink);color:#fff}
+.fc-front h2{font-size:24px;color:#fff;text-align:center}
+.fc-front p{font-size:12px;color:rgba(255,255,255,.5);margin-top:8px}
+.fc-back{background:var(--card);transform:rotateY(180deg)}
+.fc-back .def{font-size:14px;color:var(--ink);text-align:center;line-height:1.7}
+.fc-back .pos{font-size:11px;color:var(--accent);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.fc-back .ex{font-size:12px;color:var(--muted);font-style:italic;margin-top:8px;text-align:center}
+.fc-nav{display:flex;gap:8px;justify-content:center}
+.fc-nav button{padding:9px 20px;border:1px solid var(--border);border-radius:6px;background:transparent;cursor:pointer;font-family:'Source Sans 3',sans-serif;font-size:13px;color:var(--ink)}
+.fc-nav button:hover{background:var(--border)}
+.fc-nav button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.shuffle-btn{display:block;margin:0 auto 1rem;padding:7px 16px;font-size:12px;border:1px solid var(--border);border-radius:6px;background:transparent;cursor:pointer;font-family:'Source Sans 3',sans-serif;color:var(--muted)}
+
+/* QUIZ */
+.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+.quiz-score{font-size:13px;color:var(--muted)}
+.quiz-q{background:var(--ink);color:#fff;border-radius:12px;padding:1.2rem 1.4rem;margin-bottom:1rem}
+.quiz-q .qtype{font-size:11px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.quiz-q .qtext{font-size:15px;line-height:1.6}
+.quiz-q .qtext strong{font-family:'Playfair Display',serif;font-size:18px;color:#fff}
+.choices{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+.choice{padding:11px 16px;border:1px solid var(--border);border-radius:8px;background:var(--card);cursor:pointer;font-size:14px;text-align:left;font-family:'Source Sans 3',sans-serif;color:var(--ink);transition:all .15s;line-height:1.5}
+.choice:hover:not(:disabled){border-color:var(--accent2);background:#f0f7fb}
+.choice.correct{background:#e8f5ee;border-color:var(--success);color:var(--success)}
+.choice.wrong{background:#fdf0e8;border-color:var(--error);color:var(--error)}
+.choice:disabled{cursor:default}
+.feedback{font-size:13px;padding:10px 14px;border-radius:8px;margin-bottom:1rem}
+.feedback.correct{background:#e8f5ee;color:var(--success)}
+.feedback.wrong{background:#fdf0e8;color:var(--error)}
+.next-btn{width:100%;padding:11px;background:var(--ink);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Source Sans 3',sans-serif}
+.progress-bar{height:4px;background:var(--border);border-radius:2px;margin-bottom:1.5rem;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);transition:width .3s}
+.result-box{text-align:center;padding:2rem;background:var(--card);border-radius:14px;border:1px solid var(--border)}
+.result-box h2{font-size:32px;margin-bottom:8px;color:var(--ink)}
+.result-box p{color:var(--muted);font-size:14px;margin-bottom:1.5rem}
+.score-big{font-size:56px;font-weight:700;color:var(--accent);font-family:'Playfair Display',serif}
+</style>
+
+<div id="app">
+  <div class="header">
+    <h1>Boredom & the Mind Vocabulary</h1>
+    <p>23 words & phrases from the reading passage</p>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('glossary')">📖 Glossary</button>
+    <button class="tab" onclick="showTab('flashcards')">🃏 Flashcards</button>
+    <button class="tab" onclick="showTab('quiz')">✏️ Quiz</button>
+  </div>
+  <div id="glossary-tab"></div>
+  <div id="flashcards-tab" style="display:none"></div>
+  <div id="quiz-tab" style="display:none"></div>
+</div>
+
+<script>
+const WORDS = [
+  {word:"apathy",pos:"noun",def:"a complete lack of interest, energy, or motivation",ex:"His apathy towards the project worried his manager."},
+  {word:"indifference",pos:"noun",def:"a lack of interest or concern about something",ex:"She reacted to the news with total indifference."},
+  {word:"infectious",pos:"adj",def:"likely to spread quickly from person to person, often used figuratively for moods or emotions",ex:"Her enthusiasm for the project proved infectious."},
+  {word:"arousal",pos:"noun",def:"a state of heightened alertness, excitement, or physiological activation",ex:"High arousal levels can make it hard to concentrate."},
+  {word:"prone to",pos:"phrase",def:"likely to experience or do something, especially something negative",ex:"People under stress are more prone to making mistakes."},
+  {word:"passive",pos:"adj",def:"not taking an active role; accepting things without resistance",ex:"A passive approach to learning rarely leads to real progress."},
+  {word:"wander",pos:"verb",def:"to move without a fixed purpose or direction, often used to describe the mind",ex:"During the lecture, his mind began to wander."},
+  {word:"adaptive",pos:"adj",def:"helping an organism or system adjust successfully to its environment",ex:"Fear is an adaptive response that keeps us safe from danger."},
+  {word:"fester",pos:"verb",def:"to become worse or more unpleasant over time if left unresolved",ex:"Small disagreements can fester into major conflicts if ignored."},
+  {word:"toxic",pos:"adj",def:"harmful or poisonous, often used figuratively for emotional damage",ex:"A toxic work environment can affect employees' mental health."},
+  {word:"irritability",pos:"noun",def:"the tendency to become annoyed or angry easily",ex:"Lack of sleep often increases irritability."},
+  {word:"detrimental",pos:"adj",def:"causing harm or damage",ex:"Excessive screen time can be detrimental to children's eyesight."},
+  {word:"proneness",pos:"noun",def:"a tendency to be affected by or to experience something",ex:"Researchers studied proneness to anxiety among students."},
+  {word:"alleviate",pos:"verb",def:"to make a problem, pain, or negative feeling less severe",ex:"Regular exercise can help alleviate stress."},
+  {word:"get stuck in",pos:"phrase",def:"to start doing something with energy and enthusiasm, despite difficulty",ex:"Instead of complaining, it's best to just get stuck in and finish the task."},
+  {word:"distraction",pos:"noun",def:"something that takes your attention away from what you should be focusing on",ex:"A phone can be a major distraction during study time."},
+  {word:"overstimulation",pos:"noun",def:"the state of receiving too much sensory or mental input",ex:"Constant notifications can lead to overstimulation and stress."},
+  {word:"speculate",pos:"verb",def:"to form an opinion or theory without firm evidence",ex:"Scientists speculate that the trend will continue for decades."},
+  {word:"undesirable",pos:"adj",def:"not wanted; unpleasant",ex:"Smoking has many undesirable effects on health."},
+  {word:"engage",pos:"verb",def:"to occupy or attract someone's interest or focus",ex:"The teacher struggled to engage the students' attention."},
+  {word:"intriguingly",pos:"adv",def:"in a way that arouses curiosity or interest",ex:"Intriguingly, the results contradicted earlier research."},
+  {word:"explosive",pos:"adj",def:"(figurative) sudden, intense, and potentially dangerous in effect",ex:"The meeting ended in an explosive argument."},
+  {word:"stimulating",pos:"adj",def:"encouraging interest, energy, or mental activity",ex:"The professor gave a stimulating lecture on modern art."},
+];
+
+let currentTab = 'glossary';
+let fcIndex = 0;
+let fcFlipped = false;
+let fcOrder = [...Array(WORDS.length).keys()];
+let quizQuestions = [];
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+let filterText = '';
+
+function showTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', ['glossary','flashcards','quiz'][i] === tab);
+  });
+  ['glossary','flashcards','quiz'].forEach(t => {
+    document.getElementById(t+'-tab').style.display = t===tab?'block':'none';
+  });
+  if (tab==='glossary') renderGlossary();
+  if (tab==='flashcards') renderFlashcard();
+  if (tab==='quiz') { quizQuestions=buildQuiz(); quizIndex=0; quizScore=0; renderQuiz(); }
+}
+
+function renderGlossary() {
+  const filtered = WORDS.filter(w => w.word.toLowerCase().includes(filterText) || w.def.toLowerCase().includes(filterText));
+  document.getElementById('glossary-tab').innerHTML = `
+    <div class="search-bar">
+      <input type="text" placeholder="Search words..." id="searchInput" value="${filterText}" oninput="filterSearch(this.value)">
+    </div>
+    <div class="word-list">
+      ${filtered.map((w,i)=>`
+        <div class="word-entry" onclick="toggleEntry(${i})">
+          <div class="word-header">
+            <span class="word-title">${w.word}</span>
+            <span class="word-pos">${w.pos}</span>
+          </div>
+          <div class="word-body" id="entry-${i}">
+            <div class="definition">${w.def}</div>
+            <div class="example">"${w.ex}"</div>
+            <a class="ox-link" href="https://www.oxfordlearnersdictionaries.com/definition/english/${encodeURIComponent(w.word.split(' ')[0].toLowerCase())}" target="_blank">
+              <i class="ti ti-external-link" aria-hidden="true"></i> View in Oxford Dictionary
+            </a>
+          </div>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+function filterSearch(val) {
+  filterText = val.toLowerCase();
+  renderGlossary();
+  document.getElementById('searchInput').focus();
+}
+
+function toggleEntry(i) {
+  const el = document.getElementById('entry-'+i);
+  el.classList.toggle('open');
+}
+
+function renderFlashcard() {
+  const w = WORDS[fcOrder[fcIndex]];
+  document.getElementById('flashcards-tab').innerHTML = `
+    <div class="fc-progress">${fcIndex+1} / ${WORDS.length}</div>
+    <button class="shuffle-btn" onclick="shuffleFC()">🔀 Shuffle</button>
+    <div class="fc-card" onclick="flipCard()">
+      <div class="fc-inner ${fcFlipped?'flipped':''}" id="fcInner">
+        <div class="fc-face fc-front">
+          <h2>${w.word}</h2>
+          <p>tap to reveal definition</p>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="pos">${w.pos}</div>
+          <div class="def">${w.def}</div>
+          <div class="ex">"${w.ex}"</div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-nav">
+      <button onclick="fcNav(-1)">← Prev</button>
+      <button class="primary" onclick="fcNav(1)">Next →</button>
+    </div>`;
+}
+
+function flipCard() {
+  fcFlipped = !fcFlipped;
+  document.getElementById('fcInner').classList.toggle('flipped', fcFlipped);
+}
+
+function fcNav(dir) {
+  fcIndex = (fcIndex + dir + WORDS.length) % WORDS.length;
+  fcFlipped = false;
+  renderFlashcard();
+}
+
+function shuffleFC() {
+  for(let i=fcOrder.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [fcOrder[i],fcOrder[j]]=[fcOrder[j],fcOrder[i]];
+  }
+  fcIndex=0; fcFlipped=false; renderFlashcard();
+}
+
+function buildQuiz() {
+  const qs = [];
+  const shuffled = [...WORDS].sort(()=>Math.random()-.5).slice(0, 15);
+  shuffled.forEach(w => {
+    const type = Math.random() > 0.5 ? 'def' : 'fill';
+    const wrongs = WORDS.filter(x=>x.word!==w.word).sort(()=>Math.random()-.5).slice(0,3);
+    if(type==='def') {
+      const choices = [w.def, ...wrongs.map(x=>x.def)].sort(()=>Math.random()-.5);
+      qs.push({type:'def', word:w.word, correct:w.def, choices, explanation:`"${w.word}" means: ${w.def}`});
+    } else {
+      const sentence = w.ex.replace(new RegExp(w.word.split(' ')[0],'i'),'_____');
+      const choices = [w.word, ...wrongs.map(x=>x.word)].sort(()=>Math.random()-.5);
+      qs.push({type:'fill', word:w.word, sentence, correct:w.word, choices, explanation:`The answer is "${w.word}" — ${w.def}`});
+    }
+  });
+  return qs;
+}
+
+function renderQuiz() {
+  const tab = document.getElementById('quiz-tab');
+  if(quizIndex >= quizQuestions.length) {
+    const pct = Math.round((quizScore/quizQuestions.length)*100);
+    tab.innerHTML = `<div class="result-box">
+      <div class="score-big">${quizScore}/${quizQuestions.length}</div>
+      <h2>Quiz complete!</h2>
+      <p>${pct>=80?'Excellent work! You know these words well.':pct>=60?'Good effort! Keep reviewing the ones you missed.':'Keep studying — try the flashcards and come back!'}</p>
+      <button class="next-btn" onclick="restartQuiz()">Try again</button>
+    </div>`;
+    return;
+  }
+  const q = quizQuestions[quizIndex];
+  const prog = ((quizIndex)/quizQuestions.length*100).toFixed(0);
+  tab.innerHTML = `
+    <div class="quiz-header">
+      <span class="quiz-score">Score: ${quizScore} / ${quizQuestions.length}</span>
+      <span class="quiz-score">Q${quizIndex+1} of ${quizQuestions.length}</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${prog}%"></div></div>
+    <div class="quiz-q">
+      <div class="qtype">${q.type==='def'?'Choose the correct definition':'Fill in the blank'}</div>
+      <div class="qtext">${q.type==='def'?`What does <strong>${q.word}</strong> mean?`:`Complete the sentence:<br><br>"${q.sentence}"`}</div>
+    </div>
+    <div class="choices">
+      ${q.choices.map(c=>`<button class="choice" onclick="answerQuiz('${c.replace(/'/g,"\\'")}', this)">${c}</button>`).join('')}
+    </div>
+    <div id="feedback"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()" style="display:none">Next question →</button>`;
+}
+
+function answerQuiz(choice, btn) {
+  if(quizAnswered) return;
+  quizAnswered = true;
+  const q = quizQuestions[quizIndex];
+  document.querySelectorAll('.choice').forEach(b=>b.disabled=true);
+  if(choice === q.correct) {
+    btn.classList.add('correct');
+    quizScore++;
+    document.getElementById('feedback').innerHTML=`<div class="feedback correct">✓ Correct! ${q.explanation}</div>`;
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.choice').forEach(b=>{ if(b.textContent===q.correct) b.classList.add('correct'); });
+    document.getElementById('feedback').innerHTML=`<div class="feedback wrong">✗ Not quite. ${q.explanation}</div>`;
+  }
+  document.getElementById('nextBtn').style.display='block';
+}
+
+function nextQuestion() {
+  quizAnswered = false;
+  quizIndex++;
+  renderQuiz();
+}
+
+function restartQuiz() {
+  quizQuestions=buildQuiz(); quizIndex=0; quizScore=0; quizAnswered=false; renderQuiz();
+}
+
+renderGlossary();
+</script>
